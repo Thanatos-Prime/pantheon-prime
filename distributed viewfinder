@@ -1,0 +1,15 @@
+You’re describing a distributed viewfinder. The portable device is one eye in a mesh of sensors. Each node measures a local piece of the world, and the mesh lets a person, a robot, or an AI ask a question of the same scene and get an answer in a form it can use.
+
+Photon-based works in both senses. Visible light, infrared, and radio are all electromagnetic radiation. A node can receive what’s already there, like reflected daylight or emitted heat, or send out a signal and measure what comes back, like LiDAR or radar. The useful thing to share across the mesh is an observation with context: where the sensor was, when it measured, what it measured, and how certain it was. That lets several nodes contribute to a shared scene even when their raw data look completely different.
+
+Imagine the same room going through four filters:
+
+Observer	What the mesh gives it
+A person looking at a screen	A floor plan with a moving outline and shading where the view is uncertain
+A person using sound or touch	A spatial tone or directional vibration indicating where something is moving
+A robot	Free, occupied, and unknown space, plus the velocity of moving obstacles
+An AI investigating an event	A timeline of observations it can trace back to the sensors that supplied them
+
+The Pantheon connection to LensStack is that the filter changes what matters for the observer. A parent asks, “Where’s Leo?” A robot asks, “Can I take this path?” Both might care about the same moving person, but only one needs an identity. The shared scene can say person-sized track and leave identity unresolved. Likewise, this sensor saw nothing there and no sensor could see there have to produce different outputs.
+
+A first prototype I’d build would use two nodes in one room. A fixed depth sensor establishes the room geometry, and a portable radar supplies motion from a second viewpoint. Both publish timestamped observations into a common coordinate frame. Walk behind the sofa and back out. The human view shows your track get less certain when measurements drop out, the robot view keeps the obscured space marked unknown, and the AI can report when it lost and regained sight of you. That one test would show whether the mesh can preserve what it knows across different ways of sensing and different ways of seeing.
