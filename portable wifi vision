@@ -1,0 +1,10 @@
+Yes. You can build a portable radio camera that sends out its own signal and turns the echoes into a live view on your phone. I’d use 60 GHz mmWave radar to sense the scene and Wi‑Fi to send the view to the phone. That gives you one battery-powered unit you can carry from room to room, with no router or receiver to set up across the room. TI sells an evaluation board that already outputs radar point clouds over USB. 
+
+Technology	What you’d see
+60 GHz radar	A live 3D scatter of reflections, with moving people shown as clusters you can track. 
+Wi‑Fi sensing	Motion inferred from changes in a Wi‑Fi link. Research systems such as MIT’s RF‑Pose use specialized radio hardware and a trained model to infer a person’s skeleton. 
+Bluetooth	Distance between compatible devices using Channel Sounding. Useful for finding a tagged object. 
+
+The first version I’d build would pair a TI IWR6843AOPEVM with a Raspberry Pi and a USB battery pack. The Pi would read the radar over USB and host a local webpage. Your phone would connect directly and show a live overhead view, with a front view for height. Put the unit on a shelf, walk across a dark room, and watch your position and trail update. That’s a concrete first test using the board’s existing point-cloud output. 
+
+The interesting distinction is between carrying it somewhere and setting it down and sweeping it around like a phone camera. I’d start with the first. In handheld mode, every sweep changes the sensor’s position and angle, so a stable room map would also need to estimate where the sensor was for each frame. The first view would look like live radar dots. A human outline or skeleton could be a second display mode, visibly marked as an estimate.
