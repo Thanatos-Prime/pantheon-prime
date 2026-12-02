@@ -1,0 +1,274 @@
+# PROMETHEUS — Fieldbook of Transplants
+**Pantheon / Atlas / Chimeræ / Money Bin | v0.1 | 2026-12-02**
+
+This is a repository seed consolidating the user's threads into a design ledger. It distinguishes executed experiments, proposed mechanisms, metaphors, and questions. It is not a claim that an autonomous Pantheon exists or that a live repository has changed.
+
+## 1. Ecological accounting — many simultaneous games
+**Status: synthetic experiment executed.** Every participant consumes and produces resources, alters others' opportunities, and may alter the conditions inherited by future participants. Represent an entity by a state vector, the environment by shared resources, and edges by signed, delayed, context-dependent effects. Distinguish direct contact from environment-mediated causation. Niche construction is an established biological concept; see Laland et al., “An introduction to niche construction theory” (2016), https://pmc.ncbi.nlm.nih.gov/articles/PMC4922671/ .
+
+Implementation: two resources, two populations, two heritable strategies per population, density-dependent reproduction, resource renewal and consumption. In intervention h=1 (from step 35), target resource levels shift from (1.0,0.35) to (0.45,1.30). For resource vector R and population counts N, reproduction uses exp(0.23*(preference·R)−cost−0.12*population_size); environmental feedback subtracts 0.10*R*consumption and adds a modeled recycling term. These parameters are illustrative and chosen by the assistant, not fitted.
+
+40 paired starting conditions, 180 steps. Final mean control vs intervention: wild R 0.5837→0.3635, provisioned R 0.4322→0.8574, population A 0.7980→0.7646, B 0.7544→1.0014. Strategy shares change from <0.1% to 98.24% and 99.70%. Removing B in the intervention increases A from 0.7646 to 0.9265. Removing all resource feedback changes the results substantially. These are comparisons of final counterfactual states, not before/after measurements. Because preferences are encoded and selection is deliberately modeled, the outcome is evidence of a mechanism's behavior under assumptions, not new empirical ecology. No migration, mutation, age structure, empirical calibration or real species are represented.
+
+Atlas edge schema: `source, receiver, resource, sign, lag, context, magnitude, evidence, counterfactual, uncertainty, version`. Net effects can reverse when contexts change. Record externalities as both resource creation and depletion, not simply good/bad labels. The web of life connects a seed to a forest through soil, fungi, pollination, dispersal, competition, and inheritance; for knowledge the corresponding web is the environment required to express a compressed seed. A seed without its developmental conditions is not a whole forest.
+
+## 2. The computational endocrine system
+**Status: reference implementation executed.** A regulatory layer changes how available computational modules are recruited; it does not change the underlying model weights. Biological endocrine signaling is an analogy, not a claim that software has hormones or experiences.
+
+```
+Evidence → likelihood map → posterior state → budget controller
+         → specialist selection → prediction → independent evaluation
+```
+
+Prototype: four learned linear specialists and a global regression baseline. Four categorical evidence channels identify latent task context; their likelihood matrices are learned on training samples. With conditional independence in the synthetic generator, p(k|c) is proportional to product_j P(c_j|k), assuming a uniform prior. Select one expert if max posterior exceeds the validation median; otherwise select three. Combine selected predictions using normalized posterior weights. Fit on 5,000 samples, choose threshold on 1,800 separate samples, evaluate on 2,200 fresh samples per condition, twelve independent training seeds. Mean RMSE across trials; calls are actual selected specialist evaluations per example, not total operation cost. A global-model call is a similar linear dot product, counted as one for comparison. Routing overhead is not included. Fixed top-1, fixed top-2, full posterior, uniform ensemble, salience-only and matched random baselines included.
+
+| Normal-condition route | Mean RMSE | Mean calls |
+|---|---:|---:|
+| Global model | 2.4802 | 1.0000 |
+| Salient decoy only | 3.3605 | 1.0000 |
+| Random specialists, matched calls | 3.0876 | 1.9887 |
+| Fixed top-1 | 1.5080 | 1.0000 |
+| Fixed top-2 | 1.3165 | 2.0000 |
+| Adaptive endocrine | 1.3107 | 1.9887 |
+| Full posterior | 1.3084 | 4.0000 |
+
+The adaptive system retained nearly all of the full posterior predictor's performance at roughly half its specialist calls. The fixed top-2 route was almost as good: there is no demonstrated large advantage of adaptive over fixed routing here. The synthetic task is deliberately composed of specialist-friendly linear regimes. The experiment cannot establish savings or quality in a deployed LLM.
+
+**Failure / drift:** visual reliability drops from ~86% to ~40%; decoy accuracy drops from ~30% to ~8%. Unannounced shift: adaptive calls increase to 2.4533, but RMSE worsens to 2.4301. When a known external audit identifies those two channels as unreliable, manually excluding them on the identical shifted sample yields RMSE 2.0057 at 3 calls. No autonomous drift detector was implemented. The quarantine is an experimental intervention with knowledge of the shifted channels, not evidence the system independently diagnosed the shift. A calibrated uncertainty threshold does not magically detect wrong evidence. The important control is reliability, not simply more compute.
+
+Potential future regulatory signals (not implemented): budget reserve, novelty demand, evidence conflict, fatigue proxy (resource expenditure), exploration temperature, independent verification demand, recovery/cooldown, hysteresis. Each signal needs a range, time constant, source, effect, audit trail and measured benefit. Avoid anthropomorphizing these scalar controls.
+
+## 3. Cue cartography and Semantic Golgi Tendons
+**Status: cue map executed and exported; tendon analogy partially implemented via explicit execution gate.**
+
+Cues recruit processes; clues support inferences; triggers initiate a transition. They can coincide, but need not. A signal's salience, confidence, validity, specificity, modality, latency, transferability and evidentiary provenance are different dimensions. A loud signal may be wrong. A weak signal may add substantial evidence when independent of others. Correlated cues require joint modeling or correction to avoid double counting.
+
+`cue_atlas.json` stores learned conditional likelihood matrices, cue reliability, validity boundaries, counter-cues and example routes for one synthetic training seed. The predictor in `prometheus.py` uses these learned likelihoods during all trials. Recognition is separate from execution authorization.
+
+**Semantic Golgi Tendons:** a proposed family of calibrated computational feedback mechanisms that register the load and risk of a contemplated action. Golgi tendon organs actually sense muscle-tendon tension; they are not direct confidence meters, nor purely inhibitory switches. The metaphor is useful when it preserves the distinction between available capacity and safely controlled capacity.
+
+A semantic tendon should measure: evidence uncertainty, consequence severity, reversibility, cost, novelty, authorization, feedback availability. Adjustable threshold means calibrating to evidence and demonstrated control, not overriding protective limits. A system can recognize an action without performing it. Add a hard stop for missing authority, external review for high-stakes/irreversible action, sandbox for speculative work, and independently tested outcomes. The sample `execution_gate()` implements a deterministic reference decision policy, not a real security or safety boundary. No automatic external execution exists.
+
+## 4. Which conceptions deserve the right to execution?
+A conception deserves consideration without automatically deserving deployment. Keep separate ledgers for possibility, evidence, permission, and impact. Four levels:
+
+| Level | Appropriate treatment |
+|---|---|
+| Imagine | Create and label hypotheses, fictional worlds, candidate transformations |
+| Sandbox | Low-cost reversible experiment with observable success criterion and controls |
+| Pilot | Authorized bounded real-world intervention with monitoring and rollback |
+| Deploy | Evidence of benefit, safety/rights review, defined owner, ongoing validation |
+
+Admission criteria: explicit purpose; sound provenance; meaningful test; proportional cost; authorization; affected people's autonomy and safety; reversible plan or independent review; observable stop condition; alternatives including no action. A score cannot substitute for a hard gate. A compelling metaphor does not prove a mechanism. A high-value opportunity does not waive consent. Use adaptive effort within the allowed search space, never infer authorization from a cue or name.
+
+**Molehills:** small anomalies as research probes. An unexpectedly efficient line of code, unusual plant growth, misprediction, or an exception to a rule can reveal a previously unobserved mechanism. Start with tiny reversible trials, not grand interventions. A molehill may indicate underground structure, or it may just be a molehill. Compare against base rates and seek falsifying cases.
+
+## 5. Dynasty flywheel — who enters, how they grow, how they change the institution
+**Status: factorial synthetic experiment executed.** Separate selection, developmental improvement and retention/feedback. Use the same 40 sets of 20 candidate cohorts, each with 48 candidates and 16 admitted. Random admission versus top-16 selection; low development versus modeled memory-dependent development; memory reset versus contribution-based retention. All simulated ability units are normalized to [0,1].
+
+| Scenario | Mean entering ability | Cohort 20 performance |
+|---|---:|---:|
+| Random admission, low development, reset | 0.501 | 0.511 |
+| Strong selection only | 0.710 | 0.722 |
+| Random admission, development, reset | 0.501 | 0.567 |
+| Random admission, development and retention | 0.501 | 0.739 |
+| Selection, development, retention | 0.710 | 0.837 |
+
+In this model a developmental institution with retained feedback and random admission eventually beats a selective institution with weak development. Combined mechanisms score highest. This result is contingent on assumed feedback strength, not evidence that selective schools are inferior or that Detroit Catholic Central's success is causally explained. Full eight-way factorial results in results.json. No reputation-driven recruitment loop was modeled; selection quality stays fixed. Real studies require longitudinal student-level measures, consent and matched comparison groups.
+
+Practical transplant: benchmark entering ability; evaluate improvement relative to baseline; retain learner contributions; let cohorts revise curricula; measure the quality of the environment, not only the output. The flywheel is not simply institutional shaping of participants, but a feedback system in which participants improve the institution that subsequently develops others. Retain criticism and negative results, not only champions. Avoid equating an individual's worth with their measured performance.
+
+## 6. The fossilization and crystallization atlas
+Record keeping is a family of transformations from an event or structure into a persistent trace. Fossils are not complete records; they reveal what survived the preservation channel. The same applies to archives, models, rituals, logs and memory.
+
+| Medium / process | What can survive | What can be lost | Additional usage or marker |
+|---|---|---|---|
+| Mineral replacement / permineralization | Shape, fine structure | Original chemistry, motion | Infer formation conditions |
+| Impressions and trace fossils | Footprints, burrows, behavior traces | Identity, complete action | Reconstruct activity indirectly |
+| Amber and ice | Selected tissues, trapped material | Context, original dynamics | Environmental sampling |
+| Tree rings and ice cores | Time-layered conditions | Many individual events | Chronology, climate proxies |
+| Sediment and isotope signatures | Deposition, geochemistry | Unique causal histories | Source attribution with uncertainty |
+| Crystallization | Repeating lattice, inclusions | Disorder, pathway history | Structure, phase, growth conditions |
+| DNA | Heritable sequence | Most learned experiences | Ancestry and variation |
+| Epigenetic marks | Some regulatory state and exposure associations | Exact event, stable inheritance in many cases | Candidate biological memory |
+| Scars and wear patterns | Mechanical or physiological history | Exact cause, intent | Load history and maintenance |
+| Procedural habits | Learned capabilities | The original lesson | Demonstration and transfer |
+| Oral tradition and ritual | Meaning, practice, collective identity | Exact wording, chronology | Cultural continuity |
+| Film and audio | Selected observable signals over time | Off-camera context, subjective experience | Replay and skill transmission |
+| Writing and notation | Explicit descriptions, relationships | Embodiment, implicit context | Recombination and teaching |
+| Executable code | Specified operations under dependencies | Unspecified intent, runtime environment | Reproduction, modification, testing |
+| Test suites and counterexamples | Behavioral constraints, known failures | Uncovered cases | Detect regression and weathering |
+| Logs, telemetry, traces | Selected runtime events | Uninstrumented variables | Debugging, causal hypotheses |
+| Hashes and signatures | Content identity, signed attestations | Meaning, truth, full content | Integrity and attribution |
+| Version-control deltas | Recorded edits and ancestry | Unrecorded alternatives, motives | Audit, comparison, rollback |
+| Checkpoints and state snapshots | Selected computational state | Complete experience, unrecorded environment | Restart, replay, paired experiments |
+| Embeddings and learned weights | Statistical structure and associations | Exact provenance, recoverable originals | Retrieval, generalization, compression |
+| Art, stories, names, myths | Symbolic relationships and expressive forms | Historical truth without independent evidence | Generative seeds and cultural memory |
+| Institutions and architecture | Rules, roles, affordances, accumulated practices | Individual contributions | Reproduce capabilities across generations |
+
+The term fossilization is metaphorical outside geology. Crystallization can also describe a process becoming standardized: a repeated practice becomes a rule, a repeated rule becomes a protocol, a repeated protocol becomes an institution. Standardization improves transfer and may remove flexibility. Preserve the conditions under which the crystallized form should be reconsidered.
+
+**Code preserves logic that gets weathered by reality.** Code can remain identical as dependencies, inputs, environments, users and assumptions change. An executable archive should preserve source, test data or generator, seed, runtime/dependency versions, expected outputs, known failure cases, provenance, validity horizon and new tests that challenge it. Distinguish bit integrity from functional validity. A hash proves matching bytes, not matching truth. A passing historical test is not a current guarantee.
+
+Source monitoring in human memory distinguishes imagined, perceived and remembered origins; see Johnson, Hashtroudi & Lindsay (1993), https://pubmed.ncbi.nlm.nih.gov/8346328/ . Apply the analogous bookkeeping to AI records without claiming equivalent subjective memory. Suggested record envelope:
+
+```
+id, claim_or_artifact, origin_type, source_ref, timestamp, author_or_generator,
+method, version, inputs, transformations, scope, confidence_basis,
+independent_validation, counterexamples, consent_and_access, expires_or_recheck,
+parent_ids, content_hash
+```
+
+Origin types: observation, measurement, inference, hypothesis, simulation, fiction, recollection, reproduction. These tags are orthogonal to whether a record is useful. Preserve source types through transformations. Never allow repetition to upgrade fiction to observation.
+
+## 7. Meta-pattern instruments, games, and chosen stakes
+A meta-pattern is a relation between relations: branching, feedback, symmetry, recruitment, transfer, selection, or preservation. Encode it as an operator with domain, parameters, invariants, constraints and observable outcomes. Play the same operator on different substrates. Example: transpose a local feedback controller from robotics to compute routing; test whether the output remains stable and useful. An analogy creates a candidate operator, not an established invariant.
+
+Chess is a rule system, not a mandate to choose every game as adversarial. Select the stakes explicitly: toy points, accuracy, time, cost, quality, creativity, ecological impact. A multi-objective vector can expose trade-offs hidden by one aggregate score. Preserve Pareto-efficient candidates and disclose weights before comparing. Stakes involving others require consent and safeguards.
+
+**Balls been rolling:** path dependence. Once a process begins, its state and accumulated momentum can change the available actions. Record initial conditions, interventions and intermediate states; do not confuse ongoing effects with deliberate planning. Distinguish inertia from positive feedback. Check whether reversing the original intervention actually reverses the outcome.
+
+**Follow free:** interpreted here as bounded free exploration, not a confirmed definition. Reserve some budget for paths outside the current objective, use an exploration ledger, keep findings as hypotheses until tested. Following a lead can be free in direction while bounded in resources and consequences.
+
+## 8. A junkyard in the frontier — local frontiers, global salvage
+A frontier is relative to the observer's knowledge, instruments and access. A discarded tool in one domain can be a breakthrough in another. A frontier with a junkyard is not necessarily uncharted to everyone. Search adjacent fields and older records before claiming novelty. Record reuse provenance and licenses. Track local novelty, cross-domain novelty, and verified global novelty separately. Build a salvage pipeline: extract mechanism → identify assumptions → match target constraints → run baseline → preserve result. The landscape is full of prior solutions without implying that all frontiers are exhausted.
+
+## 9. Perspective, pick, and unscripted theater
+**Not wrong wizard, wrong perspective:** preserve alternative frames before dismissing an interpretation. A literal reference, a symbolic reference and a functional analogy are distinct. Correct a factual error when relevant without making it the only response to a metaphor. A perspective change is not permission to discard evidence.
+
+**Pick, not peck:** corrected. Picking implies a choice or selection rather than a small probing contact. The useful abstraction is recognizing a pattern in another and then choosing which aspect to learn from or develop. A counterpart can remain different. Mutual change is not replication or control. Record corrections without overwriting the fact that the earlier interpretation existed.
+
+**Unscripted Theater — show concept:** a recurring natural-history comedy/drama built from observation of local animals. Use a stationary camera or observation diary, recurring fictional character names, episode arcs discovered in footage, and separate evidence from imaginative narration. Example: “The Acorn Bank” follows a squirrel that buries nuts and a crow that investigates the territory. Narration can invent a heist; captions distinguish observed behavior from fiction. No staged animal distress, intrusive handling or claims of knowing their thoughts. This is a format for creative LARP in which the observer authors an interpretation rather than forcing the wildlife to perform it. Pilot: 7 days of observations, 3–5 recurring characters, one 3-minute episode. The footage is the archive; the story is a separate, explicitly tagged layer.
+
+## 10. Mathematical Mirror — standalone whitepaper
+See `mathematical_mirror_whitepaper.md` in this package. It contains an algebraic proof of Lorenz symmetry, an executed RK4 twin experiment, a deliberate symmetry breaker, a near-twin test, a general equivariance/conjugacy formulation, an approximate error bound and a transfer protocol. A twin is a relation, not a claim of identical identity. The code records exact, near, and intentionally broken symmetry results.
+
+## 11. Implementation registry and next experiments
+Executed: ecological accounting, learned cue maps, adaptive routing, twin checks, dynasty factorial, execution gate tests. Five unit tests passed. Synthetic models, not externally validated. Proposed: an Atlas graph of resource externalities, a real drift detector using independent labeled audits, adaptive budget optimization under actual measured cost, benchmark across unrelated tasks, semantic tendon calibration, provenance-preserving archive, unscripted theater pilot. The code is not an integration patch and no remote repository was changed.
+
+A pattern becomes a durable Money Bin asset only when its assumptions, scope and evidence travel with it. The library preserves possibilities; the execution layer decides which possibilities to test; the feedback layer revises the library. No single score, agent, myth or analogy replaces independent validation.
+
+
+---
+
+# Project Prometheus — The Mathematical Mirror
+## Symmetry, twins, equivariance, and experimental discovery
+**Pantheon research paper | v0.1 | 2026-12-02**
+
+### Abstract
+A twin is not simply a duplicate. It is an object paired with another through an explicit relation. Mathematical twins can exploit exact symmetry; experimental twins can isolate controlled differences; representational twins can expose useful invariants. This paper formalizes a family of twin operations, demonstrates one on the Lorenz convection model, and defines a procedure for moving useful results between related architectures without assuming an unproved analogy. Exact symmetries are a computational shortcut; approximate symmetries are hypotheses. Neither solves weather prediction in general.
+
+### 1. State, transformation, and observable
+Let X be a state space, F:X→X a discrete evolution operator, T:X→X an invertible transformation, and O:X→Y an observable. For a continuous system, write dx/dt=f(x) and Φ_t(x) for its flow, where defined.
+
+A **symmetry** of F satisfies:
+
+```
+F(Tx) = T(F(x))
+```
+
+Equivalently, F∘T = T∘F. By induction, Fⁿ(Tx)=T(Fⁿ(x)). For a differentiable continuous-time transformation, the corresponding condition is:
+
+```
+f(Tx) = D T(x) f(x)
+```
+
+where D T is the Jacobian. When solutions are unique, Φ_t(Tx)=T(Φ_t(x)). For a linear T, the derivative is simply T. A transformation preserving the law need not preserve every observable: O(Tx)=O(x) defines an invariant observable, while O(Tx)=S(O(x)) defines an equivariant observable with output transformation S.
+
+If T is not a symmetry of the same law, it can still transport the law. Define y=T(x). Then dy/dt = g(y), with g(y)=D T(T⁻¹y) f(T⁻¹y). For discrete dynamics G=T∘F∘T⁻¹. This is a conjugate representation, not necessarily a symmetry within one model. A mirror can transform the equation as well as its solution.
+
+### 2. Exact example: Lorenz convection
+Use σ=10, ρ=28, β=8/3:
+
+```
+dx/dt = σ(y−x)
+dy/dt = x(ρ−z)−y
+dz/dt = xy−βz
+T(x,y,z) = (−x,−y,z)
+```
+
+Substituting T into the vector field gives:
+
+```
+f(T(x,y,z)) = (−σ(y−x), −[x(ρ−z)−y], xy−βz)
+             = T(f(x,y,z)).
+```
+
+Thus T²=I, and {I,T} is a two-element group. Geometrically T rotates 180° about the z axis, rather than reflecting in a single plane. If one solution begins at (1,2,3), its exact twin begins at (−1,−2,3). One integration determines the related solution in exact arithmetic. The invariant set x=y=0 is fixed by T; its points have no distinct partner. Other points have two-element orbits. Observables z, x²+y², and xy are invariant; x and y change sign.
+
+The Lorenz system is a low-dimensional idealization of convection, not a complete weather model. Symmetry constrains relationships between trajectories; it does not resolve uncertainty about the initial condition, remove nonlinear chaos, or make real atmospheric dynamics analytically solvable.
+
+### 3. Executed experiment
+See `prometheus.py`, `mirror_summary()`, and `results.json`.
+
+- Classical RK4, dt=0.005, 4,000 steps (20 model time units).
+- Initial state (1,2,3), exact twin T(x), near twin x+(10⁻⁶,0,0).
+- Exact vector-field check at 1,000 random states.
+- Negative control: add +0.02 to dx/dt in BOTH twins, deliberately breaking symmetry.
+
+| Metric | Observed result |
+|---|---:|
+| Maximum vector-field symmetry defect | 0.0 |
+| Maximum exact twin trajectory discrepancy | 0.0 |
+| Maximum same-law biased twin discrepancy | 45.534818 |
+| Near-twin final separation | 0.142185 |
+| Near-twin maximum separation | 1.060130 |
+
+Zero means no discrepancy in this particular floating-point experiment, not a guarantee of numerical exactness for arbitrary algorithms. The proof above establishes the model symmetry independently of this check. The bias test illustrates a broken symmetry; a transformed law with −0.02 in the second twin would restore the conjugacy. The near-twin result illustrates finite-time sensitivity, not a measured Lyapunov exponent. The biased and near-twin separations are not comparable effect sizes: they perturb different aspects of the experiment.
+
+### 4. From mirrors to groups
+Let G be a group acting on X. A G-equivariant operator obeys F(g·x)=g·F(x) for every g∈G. The orbit G·x describes all related states. If inputs and outputs can be represented using orbit representatives and transformations, a single solved representative can generate a family of results. Computational savings depend on the cost of discovering and applying the transformations, orbit size, fixed points, and whether the task preserves symmetry. A quotient X/G can compress invariant questions; it can discard orientation or other details needed for equivariant questions. Stabilizers explain why some orbits are smaller than others.
+
+Galois theory provides a distinct mathematical example: field automorphisms preserve field operations and can permute polynomial roots. It is not identical to geometric mirroring or neural similarity; the shared idea is the study of structure-preserving transformations. See also Emmy Noether's relation between continuous variational symmetries and conservation laws under the relevant assumptions—not all symmetries of all systems imply a conservation law.
+
+### 5. Approximate twins and diagnostic deltas
+Define the one-step defect Δ_T(x)=||F(Tx)−T(F(x))||. For an isometric linear T and an L-Lipschitz F, if Δ_T(x)≤ε over the relevant domain, then the discrepancy e_n=||Fⁿ(Tx)−T(Fⁿ(x))|| obeys e_(n+1)≤L e_n+ε. With e_0=0, e_n≤ε Σ_(j=0)^(n−1)L^j. This gives a bound under the stated assumptions, not a guarantee of a useful approximation in chaotic systems. Scale error by meaningful units, test across held-out states, and separately evaluate long-horizon error.
+
+A useful taxonomy:
+
+| Twin | Controlled relation | What its delta can reveal |
+|---|---|---|
+| Exact symmetry twin | Known automorphism of the law | Invariants, reusable solutions |
+| Conjugate twin | Invertible change of coordinates and transformed law | Representation effects |
+| Near twin | Small state perturbation | Sensitivity |
+| Counterfactual twin | Matched initial conditions; one intervention | Intervention effect within model assumptions |
+| Digital twin | Calibrated model of selected real variables | Model discrepancy; calibration failures |
+| Semantic twin | Same intended proposition in another expression | Transfer loss, ambiguity, framing |
+| Computational twin | Comparable specification, different implementations | Efficiency and implementation defects |
+| Biological twin | Closely matched genetic background | Partial separation of environmental and genetic factors; not causal identification by itself |
+
+Semantic and biological twins are not automatically algebraic symmetries. A metaphor is a proposed mapping, not an automorphism until the necessary properties are shown.
+
+### 6. The twin generator protocol
+1. Specify a task, input/output space, and independently meaningful observable.
+2. Propose T and (if required) S, including inverse, domain, and exclusions.
+3. Test commutation or conjugacy analytically where possible; otherwise report sampled residuals.
+4. Run paired trials with identical seeds; change only the declared intervention.
+5. Compare with an independent baseline and a deliberate symmetry-breaking control.
+6. Test transfer out of distribution and measure overhead; do not claim savings until measured.
+7. Save the transformation, conditions, proof or evidence, failures, version, and executable reproducer.
+8. Promote the pattern only within its demonstrated scope; preserve alternative hypotheses separately.
+
+For AI: compare paraphrased tasks, alternative data representations, or independently implemented algorithms. Keep ground truth and evaluation separate from the generators. Agreement is not proof of truth; related systems can share errors. Disagreement is a clue, not a direct reading of internal intent. No hidden model weights or persistent autonomous instances are needed for this protocol.
+
+### 7. Integration with Atlas and Money Bin
+An Atlas edge can hold transformation T, inverse, preserved observables, defect distribution, validity conditions, provenance, and counterexamples. A semantic meridian is a sequence of these candidate edges; a mathematical mirror is a verified relation with explicit domain. The Money Bin stores reusable verified operators, not merely narratives about them. Compose transformations only when their domains and codomains agree and their assumptions survive composition.
+
+A minimal record:
+
+```
+operator_id: lorenz.rotation_z_pi
+input_space: R^3
+transformation: (-x,-y,z)
+order: 2
+preserved_observables: [z, xy, x^2+y^2]
+status: proved_for_specified_model
+counterexample: fixed nonzero bias in dx/dt
+reproducer: prometheus.py#mirror_summary
+scope: Lorenz system, not atmospheric forecasting
+```
+
+### 8. Reference and boundary
+Edward N. Lorenz, “Deterministic Nonperiodic Flow” (1963), Journal of the Atmospheric Sciences, 20, 130–141. DOI: 10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2. The symmetry proof here is self-contained; all reported numerical results are from the included implementation. No claim about a general solution to weather equations or an unproved equivalence between AI systems follows.
+
+**Core principle:** preserve the relationship, not merely the resemblance. Generate twins to make hidden assumptions experimentally visible.
