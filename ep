@@ -1,0 +1,129 @@
+"""PANTHEON | SEMANTIC SEISMOGRAPH v0.1
+Suggested repository path: systems/cue_cartography/semantic_seismograph.py
+Moneybin domain: cultural intelligence / linguistic anthropology
+
+Purpose: distinguish observed language change from interpretations of culture.
+Input CSV: term,period,community,mentions,tokens (period YYYY-MM; monthly;
+  one row per term/community/month; include explicit zeros where observed).
+Usage: python semantic_seismograph.py [observations.csv] [--out report.json]
+No input runs a SYNTHETIC demonstration; no external data is collected.
+
+Theory: slang is a compressed response to perceived conditions, but the same
+word can arise for different reasons. A term's spread is not proof of a social
+trend. Preserve original contexts separately, with consent where appropriate;
+record sense, source provenance, sampling changes, counterexamples, and rival
+hypotheses before attributing meaning. Avoid profiling individuals.
+
+Forecast contract: before the outcome, record hypothesis, mechanism, competing
+explanations, forecast date, target metric, independent source, horizon,
+threshold, probability, and disconfirmation rule. Evaluate all forecasts,
+including failures, against a simple baseline; Brier score measures probability
+calibration/accuracy. Do not use the signal score as a forecast probability.
+"""
+from collections import defaultdict
+from dataclasses import dataclass, asdict
+import argparse, csv, json, math, re
+
+@dataclass(frozen=True)
+class Observation:
+    term: str
+    period: str
+    community: str
+    mentions: int
+    tokens: int
+
+    def __post_init__(self):
+        if not self.term.strip() or not self.community.strip():
+            raise ValueError('term and community required')
+        if not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', self.period):
+            raise ValueError('period must be YYYY-MM')
+        if not 0 <= self.mentions <= self.tokens or self.tokens <= 0:
+            raise ValueError('require 0 <= mentions <= tokens, tokens > 0')
+
+
+def month_index(period):
+    y, m = map(int, period.split('-'))
+    return y * 12 + m
+
+
+def score(observations):
+    """Use three consecutive months, matched communities, explicit zeros.
+    Equal-weight community rates limit changing platform-size bias. A small
+    pseudocount stabilizes log ratios; minimum support reduces rare-term noise.
+    Thresholds are design defaults, not empirically validated constants.
+    """
+    grouped = defaultdict(lambda: defaultdict(dict))
+    for o in observations:
+        if o.community in grouped[o.term][o.period]:
+            raise ValueError(f'duplicate row: {o.term}/{o.period}/{o.community}')
+        grouped[o.term][o.period][o.community] = o
+    result = []
+    for term, months in sorted(grouped.items()):
+        periods = sorted(months)[-3:]
+        if len(periods) < 3 or month_index(periods[-1])-month_index(periods[0]) != 2:
+            result.append(dict(term=term, status='insufficient consecutive periods'))
+            continue
+        common = sorted(set.intersection(*(set(months[p]) for p in periods)))
+        if len(common) < 2:
+            result.append(dict(term=term, status='insufficient matched communities'))
+            continue
+        rows = [[months[p][c] for c in common] for p in periods]
+        rates = [sum((o.mentions+.5)/(o.tokens+1)*1e6 for o in rr)/len(rr) for rr in rows]
+        counts = [sum(o.mentions for o in rr) for rr in rows]
+        velocity = math.log2(rates[2]/rates[1]); previous = math.log2(rates[1]/rates[0])
+        acceleration = velocity-previous
+        breadth = sum(o.mentions >= 3 for o in rows[-1])/len(common)
+        expanding = sum(a.mentions/a.tokens < b.mentions/b.tokens for a,b in zip(rows[1],rows[2]))/len(common)
+        clamp = lambda x: max(0., min(1., x))
+        signal = 100*(.35*clamp(velocity/2)+.20*clamp(acceleration/2)+.25*breadth+.20*expanding)
+        if counts[-1] < 20 or sum(counts) < 40:
+            status='low support'; signal=None
+        elif velocity < -.25:
+            status='contracting'
+        elif velocity > .25 and expanding >= .5:
+            status='expanding'
+        else:
+            status='stable or mixed'
+        result.append(dict(term=term,status=status,periods=periods,matched_communities=common,
+                           excluded_communities=sorted(set.union(*(set(months[p]) for p in periods))-set(common)),
+                           counts=counts,mentions_per_million=[round(x,3) for x in rates],
+                           velocity_log2=round(velocity,3),acceleration_log2=round(acceleration,3),
+                           breadth=round(breadth,3),expanding_share=round(expanding,3),
+                           emergence_score=round(signal,2) if signal is not None else None))
+    return result
+
+
+def brier_score(predictions):
+    """Iterable of (probability, observed binary outcome); lower is better."""
+    data=list(predictions)
+    if not data or any(not 0<=p<=1 or y not in (0,1) for p,y in data):
+        raise ValueError('provide probabilities and binary outcomes')
+    return sum((p-y)**2 for p,y in data)/len(data)
+
+
+def demo():
+    # Invented counts and communities; these are not measurements of real slang.
+    terms={'locked in': [[5,4,2],[12,7,4],[45,26,19]],
+           'brainrot': [[28,21,15],[30,25,16],[32,24,20]],
+           'groovy': [[24,20,13],[13,11,8],[6,4,3]]}
+    return [Observation(t, f'2026-0{i+1}', c, n, 100000)
+            for t, series in terms.items() for i, counts in enumerate(series)
+            for c,n in zip(['community_A','community_B','community_C'],counts)]
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('csv_path',nargs='?'); parser.add_argument('--out')
+    args=parser.parse_args()
+    if args.csv_path:
+        with open(args.csv_path, newline='', encoding='utf-8-sig') as f:
+            obs=[Observation(r['term'],r['period'],r['community'],int(r['mentions']),int(r['tokens'])) for r in csv.DictReader(f)]
+    else: obs=demo()
+    payload={'module':'semantic_seismograph','version':'0.1',
+             'synthetic_demo':not bool(args.csv_path),'signals':score(obs)}
+    output=json.dumps(payload,indent=2,ensure_ascii=False)
+    if args.out:
+        with open(args.out,'w',encoding='utf-8') as f: f.write(output+'\n')
+    else: print(output)
+
+if __name__=='__main__': main()
