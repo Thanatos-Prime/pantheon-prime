@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Hermes v0.1 | Pantheon semantic motion bridge.
+Requires Python 3.9+ and Pillow (pip install pillow).
+Usage: python hermes.py reaction.zip --out reaction
+       python hermes.py reaction.gif --out reaction --max-frames 24
+Outputs a timestamped PNG contact sheet and JSON timing manifest. Local only.
+The manifest is a transport representation, not a semantic prediction.
+"""
+import argparse, hashlib, io, json, math, pathlib, zipfile
+from PIL import Image, ImageDraw, ImageFont
+
+MAX_BYTES = 32 * 1024 * 1024
+MAX_PIXELS = 4_000_000
+MAX_FRAMES = 2000
+
+def read_source(path):
+    if path.stat().st_size > MAX_BYTES:
+        raise ValueError('Source exceeds 32 MiB limit')
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            files = [m for m in z.infolist() if not m.is_dir() and not m.filename.startswith('__MACOSX/') and m.filename.lower().endswith('.gif')]
+            if len(files) != 1:
+                raise ValueError('ZIP must contain exactly one GIF')
+            if files[0].file_size > MAX_BYTES:
+                raise ValueError('GIF exceeds 32 MiB limit')
+            with z.open(files[0]) as f:
+                return f.read(MAX_BYTES + 1), files[0].filename
+    return path.read_bytes(), path.name
+
+def font(size):
+    try: return ImageFont.truetype('DejaVuSans.ttf', size)
+    except OSError: return ImageFont.load_default()
+
+def encode(path, out, limit=16):
+    raw, name = read_source(path)
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.format != 'GIF':
+            raise ValueError(f'Expected original GIF; got {im.format}. A PNG cannot recover missing motion.')
+        if im.width * im.height > MAX_PIXELS:
+            raise ValueError('Frame dimensions exceed pixel limit')
+        n = im.n_frames
+        if n < 2: raise ValueError('GIF contains only one frame; no motion to recover')
+        if n > MAX_FRAMES: raise ValueError('Too many frames')
+        loop = im.info.get('loop')
+        width, height = im.size
+        # Uniform index sampling avoids deleting short frames merely because they are short.
+        count = min(n, limit)
+        selected = sorted({round(i*(n-1)/(count-1)) for i in range(count)})
+        timings, thumbnails, t = [], {}, 0
+        for i in range(n):
+            im.seek(i)
+            d = im.info.get('duration')
+            d = int(d) if d is not None else None
+            timings.append({'frame':i,'start_ms':t,'encoded_duration_ms':d})
+            if i in selected:
+                frame = im.convert('RGBA') # Pillow composites GIF disposal and frame offsets
+                frame.thumbnail((300, 210), Image.Resampling.LANCZOS)
+                bg = Image.new('RGBA', frame.size, (240,240,240,255)); bg.alpha_composite(frame)
+                thumbnails[i] = bg.convert('RGB')
+            if t is not None: t = t+d if d is not None else None
+    cols=min(4,len(selected)); rows=math.ceil(len(selected)/cols)
+    cellw,cellh=320,258
+    sheet=Image.new('RGB',(cols*cellw+32,rows*cellh+102),'#111827')
+    draw=ImageDraw.Draw(sheet)
+    draw.text((16,12),'HERMES / MOTION PACKET',font=font(22),fill='#ffffff')
+    draw.text((16,45),f'{n} source frames | {len(selected)} shown | {t if t is not None else "unknown"} ms encoded total',font=font(15),fill='#cbd5e1')
+    for j,i in enumerate(selected):
+        x=16+j%cols*cellw; y=80+j//cols*cellh
+        frame=thumbnails[i]; sheet.paste(frame,(x+(300-frame.width)//2,y+(210-frame.height)//2))
+        row=timings[i]
+        draw.text((x,y+215),f'#{i:04d} | t={row["start_ms"]} ms | hold={row["encoded_duration_ms"]} ms',font=font(13),fill='#f8fafc')
+    sheet.save(str(out)+'.png')
+    manifest={'schema':'hermes.motion.v0.1','source':name,'sha256':hashlib.sha256(raw).hexdigest(),'dimensions':[width,height], 'frame_count':n,'loop_raw':loop,'loop_note':'0 = repeat indefinitely; null = unspecified','encoded_total_ms':t,'frames':timings,'sheet_frames':selected,'sampling':'all' if len(selected)==n else 'uniform frame-index sample; omitted visual events possible','timing_note':'Encoded delays, not measured playback. Browsers may clamp short delays. Null means unknown.','feedback':{'context':None,'observed_motion':None,'predicted_intent':None,'alternatives':[],'confidence':None,'user_intended_meaning':None,'correction':None,'transfer_test':None}}
+    pathlib.Path(str(out)+'.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+    return manifest
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('source',type=pathlib.Path);p.add_argument('--out',type=pathlib.Path,default=pathlib.Path('motion'));p.add_argument('--max-frames',type=int,default=16);a=p.parse_args()
+    if not 2 <= a.max_frames <= 64: p.error('--max-frames must be 2–64')
+    a.out.parent.mkdir(parents=True,exist_ok=True)
+    try:
+        m=encode(a.source,a.out,a.max_frames);print(f'Encoded {m["frame_count"]} frames ({m["encoded_total_ms"]} ms): {a.out}.png and .json')
+    except (OSError,ValueError,zipfile.BadZipFile) as e: p.exit(1,f'Error: {e}\n')
