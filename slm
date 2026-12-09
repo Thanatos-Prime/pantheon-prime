@@ -1,0 +1,87 @@
+"""Pantheon Semantic-Latent Mirror: reproducible synthetic experiments.
+Requires Python 3.10+ and NumPy. No external data, model weights, or network.
+"""
+import argparse, json
+import numpy as np
+
+def rms(a,b):
+    return float(np.sqrt(np.mean((a-b)**2)))
+
+def affine_fit(x,y):
+    return np.linalg.lstsq(np.column_stack([x,np.ones(len(x))]),y,rcond=None)[0]
+
+def apply(x,w):
+    return np.column_stack([x,np.ones(len(x))])@w
+
+def experiment(seed=42):
+    rng=np.random.default_rng(seed)
+    q,_=np.linalg.qr(rng.normal(size=(8,8)))
+    # Four independent synthetic semantic coordinates, embedded in eight dimensions.
+    e=q[:,:4]
+    enc=lambda x:x@e.T
+    dec=lambda z:z@e
+    # Synthetic operation: reverse coordinate 1; rescale coordinate 2; shift 3.
+    m=np.diag([1.,-1.,.5,1.])
+    b=np.array([0.,0.,0.,.25])
+    op=lambda x:x@m+b
+    train=rng.uniform(-1,1,(256,4))
+    test=rng.uniform(-1,1,(128,4))
+    z, y=enc(train),enc(op(train))
+    w=affine_fit(z,y)
+    predicted=apply(enc(test),w)
+    target=enc(op(test))
+    bad=affine_fit(z,y[rng.permutation(len(y))])
+    # Orthogonal change of basis: coordinates change, observable meaning does not.
+    r,_=np.linalg.qr(rng.normal(size=(8,8)))
+    w2=affine_fit(z@r,y@r)
+    rotated_prediction=apply(enc(test)@r,w2)@r.T
+    # Compression erases coordinate 1. Define an operation that makes it observable.
+    loss=lambda x:x[:,[0,2,3]]
+    swap=lambda x:x[:,[1,0,2,3]]
+    twins=np.array([[.2,-1.,.4,.5],[.2,1.,.4,.5]])
+    # One compressed input must predict both different transformed targets.
+    inp=loss(twins); out=loss(swap(twins))
+    lower_bound=float(np.linalg.norm(out[0]-out[1])/2)
+    # Noncommuting affine operators, same state.
+    shift=lambda x:x+np.array([0.,.3,0.,0.])
+    flip=lambda x:x@np.diag([1.,-1.,1.,1.])
+    noncommute=rms(enc(flip(shift(test))),enc(shift(flip(test))))
+    # Nonlinear state-dependent operation: a single global affine map won't suffice.
+    nonlinear=lambda x:np.column_stack([x[:,0],x[:,1]*x[:,0],x[:,2],x[:,3]])
+    wn=affine_fit(enc(train),enc(nonlinear(train)))
+    nonlinear_error=rms(apply(enc(test),wn),enc(nonlinear(test)))
+    return {
+        "seed":seed,"model":"synthetic four-coordinate semantic state, orthonormal eight-dimensional representation",
+        "train_pairs":len(train),"heldout_pairs":len(test),
+        "roundtrip_rmse":rms(dec(enc(test)),test),
+        "learned_affine_mirror_rmse":rms(predicted,target),
+        "identity_baseline_rmse":rms(enc(test),target),
+        "shuffled_pairs_control_rmse":rms(apply(enc(test),bad),target),
+        "rotated_basis_mirror_rmse":rms(rotated_prediction,target),
+        "lossy_collision":{"same_encoded_input":bool(np.array_equal(inp[0],inp[1])),
+            "different_encoded_outputs":bool(not np.array_equal(out[0],out[1])),
+            "minimum_worst_case_euclidean_error":lower_bound},
+        "noncommuting_order_rmse":noncommute,
+        "nonlinear_global_affine_rmse":nonlinear_error,
+        "limitations":"Synthetic representations with known structure, not hidden activations or evidence about any pretrained AI."
+    }
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--seed",type=int,default=42)
+    p.add_argument("--selftest",action="store_true")
+    a=p.parse_args(); r=experiment(a.seed)
+    if a.selftest:
+        assert r["roundtrip_rmse"]<1e-12
+        assert r["learned_affine_mirror_rmse"]<1e-12
+        assert r["rotated_basis_mirror_rmse"]<1e-12
+        assert r["identity_baseline_rmse"]>.05
+        assert r["shuffled_pairs_control_rmse"]>.05
+        assert r["lossy_collision"]["same_encoded_input"]
+        assert r["lossy_collision"]["different_encoded_outputs"]
+        assert r["lossy_collision"]["minimum_worst_case_euclidean_error"]==1
+        assert r["noncommuting_order_rmse"]>.01
+        assert r["nonlinear_global_affine_rmse"]>.01
+        print("PASS: 10 checks")
+    else: print(json.dumps(r,indent=2))
+if __name__=="__main__":main()
