@@ -1,0 +1,52 @@
+I’d express your idea as one function that assigns probabilities to histories. Then you can run it forward to predict an outcome, backward to infer an origin, or use goal seek to choose what to do next.
+
+Let H be a possible history, E the evidence, and O the observer. Your braid is the function
+
+\boxed{
+B(h;e,o)=P(H=h\mid E=e,O=o)
+=\frac{P(e\mid h,o)\,P(h\mid o)}
+{\sum_{h'}P(e\mid h',o)\,P(h'\mid o)}
+}
+
+In plain English: How much credence should this observer give this history, given what they saw and how they came to see it? The denominator compares the proposed history with all the candidate histories in the model.
+
+How the strands braid
+
+Suppose your evidence consists of a word’s sound, its meaning, and a dated letter. The combined evidence has probability
+
+P(e_1,e_2,e_3\mid h,o)
+=
+P(e_1\mid h,o)\,
+P(e_2\mid e_1,h,o)\,
+P(e_3\mid e_1,e_2,h,o).
+
+That middle detail is your insight. Each strand contributes what it adds after the earlier strands are known. If the third “witness” simply copied the first, its agreement was already predictable. If the letter was independently preserved and predates both witnesses, it may change the odds considerably. You can apply the same function recursively by making the origin of the letter itself a candidate history.
+
+Forward, reverse, and goal seek
+
+Direction	Function	Question it answers
+Forward	P(e\mid h,o)	If this history happened, what would this observer likely see?
+Reverse	P(h\mid e,o)	Given what this observer saw, which histories are plausible?
+Goal seek	\displaystyle a^*=\arg\max_a P(Y=g\mid \mathrm{do}(a),e,o)	Given what we know, which available action gives us the best chance of reaching goal g?
+
+Here \mathrm{do}(a) means deliberately taking action a. That distinction matters. People may pray longer on occasions when something is especially hard to find. An association between longer prayers and longer searches would then tell us little, by itself, about what the prayer changed.
+
+Put St. Anthony into the function
+
+Let s be the practice of asking St. Anthony for help, q the question that comes to mind, a the search action that follows, and g the goal of finding the keys. One simple model of the human pathway is
+
+\boxed{
+F(s,o)=
+\sum_{q,a}
+P(g\mid a,o)\,
+P(a\mid q,o)\,
+P(q\mid s,o)
+}
+
+Read it right to left. What question does the practice bring to mind for this person? What action does that question prompt? How likely is that action to succeed? Sum over the possible paths. This model assumes the practice influences the search through the question and action. Interpreting that chain as an answer to prayer is a theological judgment the equation leaves open.
+
+Now the observer can learn. Suppose the keys turn up in Leo’s pocket because Dad remembered handing them to him. Next time, Dad may ask “Who had them last?” sooner. Mathematically, one successful episode can become evidence for the next:
+
+P_{t+1}(h)=P_t(h\mid e_{t+1},o_t).
+
+That gives your proposal its recursion. Today’s outcome updates tomorrow’s model of the world. It can also update tomorrow’s model of the observer — which questions occur to them, whose testimony they trust, and what they do when they hear the words “Help me find it.”
