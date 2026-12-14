@@ -1,0 +1,55 @@
+I’d design the Queen Bee as an enterprise agent that answers one question during a handoff or disruption: “If the person holding this together disappeared for a week, who could keep the next promise we made?”
+
+The agent tracks the promise, the people authorized to act, the evidence they need, and the time left to act. A company could deploy one Queen Bee per business unit, with an enterprise coordinator for commitments that cross teams. The queen itself must be replaceable. If it goes offline, a human successor should be able to open the same handoff record and keep working.
+
+The agents in the hive
+
+Agent	Responsibility	What it produces
+Queen Bee	Tracks critical commitments, resolves routine routing, and brings conflicts to the accountable leader.	A prioritized queue showing the next decision, its owner, and its deadline.
+Scout	Watches approved business systems for events that threaten a commitment, such as a rejected delivery, a missed milestone, or a departing owner.	An alert tied to a specific commitment and source record.
+Archivist	Preserves decision history, including why an exception was granted, who approved it, and when it expires.	A source-linked decision record with confirmed facts and open questions.
+Successor	Assembles the handoff and checks whether the designated backup has the context, access, time, and authority to act.	A handoff the backup can accept, decline, or flag as blocked.
+Examiner	Runs handoff rehearsals and checks whether a backup can actually complete the next step.	A dated readiness result and a named owner for each gap.
+
+These are logical roles. A small company can implement them as workflows in one service. A larger enterprise can give each division its own agents and share only the information needed to coordinate across divisions.
+
+The core record
+
+I’d borrow the Pantheon’s Letter to Garcia as the basic unit. Each letter captures one outcome clearly enough that another authorized person can carry it forward.
+
+Field	What belongs there
+Promise	The outcome owed, to whom, and by when.
+Intent	Why the outcome matters and which tradeoffs the owner has already authorized.
+Ownership	The accountable owner, designated backup, and person who can resolve an authority gap.
+Current state	The last verified event, its timestamp, and a link to the system of record.
+Next decision	The action or judgment required, its latest useful time, and the consequence of delay.
+Authority	What the successor may do independently, what requires approval, and when delegated authority expires.
+Closure	The evidence that proves the promise was kept or that the recipient accepted a revised commitment.
+
+The important distinction is between having a backup on paper and having someone who can act before the deadline. A named deputy with no access to the approval queue is a continuity failure worth discovering on an ordinary Tuesday.
+
+How it works in a mortgage operation
+
+Suppose a borrower is scheduled to close Friday. The assigned processor is unexpectedly out. The loan system shows that an updated insurance binder arrived Wednesday afternoon, and the closing team needs an underwriting decision by Thursday at noon.
+
+1. Scout sees the binder arrive and links it to the open condition. Receipt and underwriting acceptance remain distinct events.
+2. Archivist retrieves the condition wording and the underwriter’s prior request. The backup can see exactly what needed correction.
+3. Successor checks whether the backup processor can view the file and submit the document. The backup accepts the handoff. The underwriting decision stays with the authorized underwriter.
+4. Queen Bee tracks the Thursday decision cutoff. If no reviewer has accepted the item by the team’s escalation time, it routes the blocker to the underwriting lead.
+5. The letter closes when the underwriting decision is recorded and the closing team acknowledges the result. If the condition remains open, the letter carries the next action and deadline forward.
+
+The operational gain is specific. Someone can answer “Who has the ball, what are they deciding, and how long do we have?” without reconstructing the file from inboxes.
+
+Design for the queen’s own disappearance
+
+* Keep commitments in a durable, exportable register. Store business facts in their existing systems of record. Give each letter a stable ID, source links, and a version history so a replacement agent or human can resume it.
+* Give each commitment one active coordinator. When a standby queen takes over, it checks which actions already succeeded before retrying. This prevents duplicate escalations or customer messages.
+* Scope authority to the task. The agent can prepare a decision packet and route it under company policy. Spending money, changing permissions, waiving controls, or making external commitments requires explicit delegated authority. A handoff never expands the successor’s permissions.
+* Make uncertainty visible. If systems disagree, show both records, their timestamps, and the person authorized to reconcile them. Preserve that discrepancy through the handoff.
+* Practice losing the queen. Disable it during a rehearsal. Give a supervisor the exported queue and see whether they can identify the next deadline, reach the right person, and verify completion.
+
+First deployment
+
+I’d pilot this on one workflow with a real deadline and a costly handoff. For a mortgage company, I’d choose closing-week conditions. Start with read-only access, let staff confirm the letters, then run a planned owner-absence drill. Measure three things: time until a qualified backup accepts ownership, critical commitments that pass their decision deadline without an owner, and the share of handoffs completed without contacting the original owner.
+
+The acceptance test is simple: Remove the original owner and the Queen Bee from the exercise at the same time. Can the successor still keep the promise, explain the decision, and prove what happened?
