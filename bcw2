@@ -1,0 +1,129 @@
+Badge Circuit
+
+A persistent Pokémon sport and the fantasy leagues that follow it
+
+Design whitepaper · December 2026
+
+Abstract
+
+Badge Circuit imagines a Pokémon sporting circuit that plays its own schedule. Trainers enter individual Pokémon in gym fixtures, pursue badges, and qualify for an Elite Four championship. Alongside that sport, fantasy managers scout and draft athletes, set lineups, and earn points from the same official performances. One fixture can decide a trainer’s badge bid, an athlete’s career record, and thousands of independent fantasy matchups.
+
+A builder can express this idea as a tabletop league, a narrated broadcast, a chat commissioner, a management simulation, or an online service. The design depends on three promises. An athlete has a continuing identity. A battle has an explainable cause. An official result is shared by everyone who follows it.
+
+1. The moment the game is built around
+
+It is Thursday evening. Two Bulbasaur are available for the same fantasy slot. Moss has finished seven of eight starts and usually stays in long enough to protect a lead. Briar does more damage per turn, but her trainer often withdraws her early. This week Moss travels to a Fire gym. Briar is listed to open against a Water specialist. A manager who knows only the species sees a tie. A manager who follows the sport has a decision.
+
+On Saturday, Briar’s trainer leaves her in for one more turn. She wins the bout. Her trainer moves one step closer to a badge, her fantasy manager narrowly wins the week, and next week’s scouting report has a specific new piece of evidence. That sequence is the product. Each layer gives people a reason to care what happens in the others.
+
+2. Who controls what
+
+|Participant                   |Decisions                                                                                  |Consequences                                                        |
+|------------------------------|-------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+|Circuit commissioner          |Sets calendar, competition rules, eligible athletes, scoring versions and correction policy|Establishes the shared sporting world                               |
+|Sporting trainer or gym leader|Selects entrants, starters, replacements and tactics within the rules                      |Influences official results and athletes’ playing time              |
+|Individual Pokémon            |Acts according to abilities, condition and its decision policy                             |Accumulates a personal performance record                           |
+|Fantasy manager               |Drafts, trades, claims free agents and starts or benches athletes                          |Determines which official performances count toward the fantasy club|
+|Scout or broadcaster          |Interprets observed performances and explains projections                                  |Helps people discover athletes and understand decisions             |
+
+A small edition can assign several roles to one person or process. Their information and authority still differ. A fantasy owner benching Briar changes the owner’s score. It has no effect on Briar’s eligibility for Saturday’s sporting fixture. Likewise, drafting her in a second private league creates another fantasy interest in the same athlete. It never creates another Saturday bout.
+
+3. The trainer league and its football calendar
+
+The reference circuit has 16 trainer-owned clubs, four divisions of four, and 18 registered Pokémon per club. Each club fields one individual under each of the 18 standard battle types. Give every club a home gym, trainer, captain, coaching style and roster history. A gym may specialize in a style while employing a full team. Breakwater might teach patient defense across all 18 positions; Cinder might teach early pressure. A manager can draft Breakwater’s Fire starter and Cinder’s Water starter onto the same fantasy roster.
+
+|Division|Founding trainer / club pairs (illustrative)                       |
+|--------|-------------------------------------------------------------------|
+|Coast   |Mira / Breakwater, Finn / Tidepool, Nell / Saltmarsh, Cove / Beacon|
+|Highland|Petra / Summit, Bram / Quarry, Tess / Ridgeline, Orin / Switchback |
+|Metro   |Ada / Dynamo, Remy / Railtown, Jules / Foundry, Kit / Skyline      |
+|Woodland|Fern / Canopy, Ashby / Briarwood, Wren / Orchard, Reed / Hollow    |
+
+Calendar. Weeks 1–3 are a round robin within each division. For clubs numbered 1–4, the rounds are 1–4 and 2–3, then 1–3 and 4–2, then 1–2 and 3–4. Weeks 12–14 repeat those fixtures at the opposite venue. Weeks 4–7 and 8–11 are cross-division blocks: pair A–B and C–D in the first block, A–C and B–D in the second. Within each pairing, club i visits or hosts club (i + k) modulo four for offsets k = 0, 1, 2, 3 using zero-based club indexes. The first division hosts at even offsets, the second at odd offsets. Each club plays once per week, gets seven home dates, sees each divisional rival twice and eight outside opponents once. Rotate the omitted division pairing the next season. The regular season comprises 112 official fixtures.
+
+Inside a fixture. Both clubs submit a sealed order of their 18 entrants. Reveal the orders together and pair the two first entries, the two second entries, and so on. All 18 singles bouts count, including bouts after a club has clinched. Fire is a roster position; it can face any opposing type. A bout win earns one team point; a drawn bout earns half a point per side. A 9–9 fixture is a regular-season draw. Standings award two points for a fixture win and one for a draw. The visitor earns a venue badge for a road win. Publish standings tiebreakers in advance: head-to-head points among tied clubs, then season bout differential, then a preseason priority order.
+
+Elite Four. The four division winners earn this season’s Elite Four designation. Seed them by standings points and the published tiebreakers. Week 15 pairs seeds 1–4 and 2–3; week 16 crowns the champion. A drawn playoff fixture goes to a predeclared captain rematch; a drawn rematch advances the higher seed. Captain rematches count in career records as tiebreakers. The fantasy season closes in week 14 while all 288 athletes still have scheduled starts. An optional standalone playoff draft gives spectators a fresh contest with the smaller field.
+
+4. Building an athlete who lasts
+
+Give each entrant a stable identity independent of species, nickname, trainer and evolution. Keep underlying abilities, temporary condition, and observed results separate. Power, control, speed and endurance might describe capabilities. Fatigue and recovery describe readiness. Starts, opponents faced, decisions taken, damage and finishes describe what actually happened. A nickname change should leave every old box score intact.
+
+AI can propose a rookie class from a bounded set of scouting profiles. For example, give two Bulbasaur the same development budget. Allocate more of Moss’s budget to endurance and control and more of Briar’s to acceleration and power. Validate the allocations against published ranges, then freeze each accepted profile before draft day. A reader should be able to trace Briar’s advantages to her profile and training. Generating fresh ratings whenever someone opens her card would undermine the draft.
+
+Development belongs between fixtures. Repeated experience may improve control, while short recovery can reduce readiness for the next start. Cap growth and record why a rating changed. A useful first model tracks one developmental trait and one temporary condition. Later editions can support evolution, specialization, trainer transfers, aging and retirement. Evolution continues the individual’s record and preserves the species under which each historical result occurred.
+
+5. What it means for AI to play the battle
+
+At each decision, give the athlete or trainer a bounded view of the encounter: observable health, type matchup, available actions, turn order, current effects, and whatever opponent history the rules permit. Its policy chooses a legal action. The competition engine resolves the action under the season’s rules and records the change. A policy can be a small decision table, a planner, a trained model, or a human coach operating under the same limits.
+
+Consider a fast athlete at 18 health. A normal attack is projected to deal 22 damage; the opponent has 26 health and its reply would deal 20. A guarded strike deals 16 and cuts the reply to 10. A policy looking two turns ahead can guard now, survive at 8, and finish the remaining 10 on the next turn if it retains initiative. A useful replay shows the initial state, the choice, and both health changes. A commentator can then say exactly why an apparently timid move won the bout.
+
+The default competition should produce outcomes through decisions, matchups and rules without requiring dice rolls. Publish how equal speed and turn limits resolve. If a model can return different choices for the same input, commit its official choice once and preserve it. Replaying a match means applying its recorded choices to its original starting state. Running a new simulation answers a different question and belongs in a clearly labeled exhibition. Scouts may simulate many counterfactuals; only the sanctioned fixture enters the standings.
+
+6. Turning the sport into fantasy
+
+Reference fantasy league: eight managers, sixteen rounds, sixteen athletes per manager. There are 18 standard Pokémon types. A 16-pick roster can therefore either use a subset for its dedicated positions or group several types under one position. The founding format uses 15 dedicated types and one rotating wildcard. An all-type dynasty edition can instead draft 19 athletes: one per type plus an unrestricted flex.
+
+|Dedicated slots in the founding season|Eligible registration                                                                           |
+|--------------------------------------|------------------------------------------------------------------------------------------------|
+|QB / Fire and RB / Water              |One Fire and one Water                                                                          |
+|Eleven further positions              |One each of Grass, Electric, Ice, Fighting, Poison, Ground, Flying, Psychic, Bug, Rock and Ghost|
+|Final two dedicated positions         |One Dragon and one Dark                                                                         |
+|Wildcard, the sixteenth pick          |One of Normal, Steel or Fairy, as determined by the league draw                                 |
+
+QB and RB are familiar shorthand for positional scarcity. All athletes still earn points from Pokémon bouts. At league creation, draw one of the three omitted types with equal probability, once for everyone, before scouting and drafting begin. If Fairy wins the draw, every manager drafts one Fairy of their choice. The type is random; the athlete is scouted. Rotate which types get dedicated slots in future redraft seasons. Publish keeper eligibility before any keeper commitments.
+
+Supply check. Sixteen clubs supply 16 distinct scheduled starters per registered type, or 288 overall. An eight-manager league needs eight athletes in each of 16 active types. After 128 exclusive picks, eight starters remain available in each active type (128 usable free agents), plus 32 athletes in the two inactive types. Every eligible pick fills exactly one open position. Dual-type athletes carry both types into battle, but each has one declared draft registration fixed for the season. Thus a Fire/Flying athlete cannot simultaneously exhaust two positional pools. Each separate fantasy league uses its own copy of the draft rights against the same official performances.
+
+Draft in snake order with positions fillable in any round. All sixteen picks start in the base format, with no bench. Managers can trade like-position players or claim replacements before weekly kickoff; validate every move against the complete roster. Process simultaneous waiver claims by rolling priority, moving successful claimants to the back. Publish injury, substitution and missed-start status. Sporting absences score zero for an athlete still in a locked fantasy lineup. A bench expansion needs a fresh supply check.
+
+Fantasy calendar. Use a seven-round circle schedule for the eight managers: fix one manager, rotate the other seven by one place each round and pair opposite ends. Repeat it in weeks 8–14. Everyone faces every fantasy opponent twice, independent of the trainers’ schedule. Add all sixteen active scores to decide each weekly matchup. Highest fantasy standings points after week 14 wins (two for a win, one for a draw); break ties by season fantasy points, then share the title. A private league can follow its athletes across different gym fixtures without altering any official matchup.
+
+Example scoring for a 100-health singles format
+
+|Recorded outcome per bout            |Fantasy award          |
+|-------------------------------------|----------------------:|
+|Actual opponent health removed       |1 point per complete 10|
+|Bout win                             |6 points               |
+|Win with at least 50 health remaining|2 additional points    |
+
+A winner who removes 100 health and finishes at 8 earns 16 points. A losing opponent who dealt 92 damage earns 9. Bench athletes retain both performances in their careers while contributing zero to their respective fantasy lineups. An athlete with no start earns zero and is marked “did not start,” a different sporting outcome from starting and scoring zero. If the format later allows healing, multiple bouts per week, doubles, or assists, revisit the scoring incentives and opportunity limits before adopting it. Otherwise a high-volume schedule or a repeated healing cycle can dominate skilled play.
+
+7. One result, many interpretations
+
+The portable unit of the sport is a fixture record. A paper scorebook and a distributed service both need the equivalent of the following information.
+
+|Record           |Minimum contents                                                              |
+|-----------------|------------------------------------------------------------------------------|
+|Season charter   |Eligible field, calendar, published rules, scoring edition, deadlines         |
+|Athlete and entry|Stable athlete ID, trainer, dated profile, eligibility and assigned fixture   |
+|Battle sheet     |Fixture ID, starting snapshots, legal action sequence, outcomes, rules edition|
+|Official result  |Winner or draw, health and damage totals, status, revision and time           |
+|Fantasy lineup   |League, manager, week, athlete IDs and time the lineup locked                 |
+|Career entry     |Athlete, fixture and official result reference                                |
+|Interpretation   |Scout forecast or recap, time written, supporting results and uncertainty     |
+
+Finalization should count a fixture once even if the result is delivered twice. Corrections should preserve the first ruling and explain the revision. If officials change a result after publication, every affected career and fantasy league should refer to the same corrected result under its announced correction window. A postponement should carry one fixture identity through rescheduling, with a declared policy for which fantasy week receives it. These details matter the first time two friends disagree over a one-point finish.
+
+8. Scouting, broadcast and community
+
+The most valuable AI commentary answers a question a viewer actually has: “Why did Briar score less this week even though she won?” A good answer could point to a faster opponent, the recorded finishing health, and the missed two-point bonus. A preview might instead say, “Her trainer started her in three of the last four Water fixtures, but has yet to announce Saturday’s lineup.” Distinguish observation, inference and prediction. A scout should be allowed to be wrong, and a season-end review can show which forecasts proved useful.
+
+Different readers can build different front doors into the same sport. A family could draft on paper and listen to a Sunday radio-style recap. A group chat could handle waiver claims and post the decisive turn. A statistics-minded player could compare rookie cohorts across five seasons. A broadcast could follow the Elite Four chase while its viewers overlay their own fantasy stakes. Each experience consumes the same underlying record and can preserve its own voice.
+
+9. Keeping a long-running league credible
+
+Publish material balance changes between seasons. Preserve old rules with historical fixtures. Keep unreleased scouting information and private lineups out of an agent’s decision inputs. Check whether particular types, trainers, starting positions or action policies dominate comparable fixtures. A popular athlete can earn more coverage, but popularity should have no input into official resolution. Give commissioners an auditable process for cancellations, corrections and disputed eligibility.
+
+Pokémon is the creative reference for this concept. A public product using the franchise would need a rights strategy. Keeping athlete identity, competition rules and fantasy accounting distinct from names, art and lore also lets a builder interpret the design with an original creature roster.
+
+10. What to prove first
+
+1. Does the sport stand on its own? Run one fixture, seal the result, and ask a reader to reconstruct the decisive turn from the record. Give a second reader the same sheet and check that both score it identically.
+2. Does scouting change a decision? Offer two same-species athletes with different histories. Ask managers whom they would start now and against next week’s opponent. Look for reasoned disagreement and a result that can teach both sides something.
+3. Is the fantasy layer genuinely shared? Let two independent leagues draft the same athlete. Finalize her Saturday fixture once, confirm that both receive the same performance, then verify that only managers who started her earn the points.
+4. Does a career survive change? Advance a season, change a trainer, and evolve an athlete. A returning fan should still find the rookie debut, original species, first badge and career totals.
+5. Can another builder interpret it? Hand the charter and one completed battle sheet to someone using a different medium. They should be able to stage the next fixture, explain the score and preserve continuity without reproducing the original interface.
+
+The existing Badge Circuit demonstration explores a local draft, eight matchweeks, deterministic bouts, a rival club and continuing athlete records. The 16-club schedule, type-slot fantasy draft, shared official fixtures, independent human-managed leagues and AI scouting belong to the wider design described here. The reference formats and numbers are starting choices a commissioner may revise. The lasting test is whether two fans can watch the same Pokémon on Saturday, care about it for different reasons, and remember what it did when draft day comes around again.
