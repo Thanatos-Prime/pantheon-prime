@@ -1,0 +1,20 @@
+“Safe” comes from cryptography. In some key-exchange systems, it helps to choose a very large prime p for which p-1 has a large prime factor. A safe prime guarantees that by construction. For 2027, you can see the whole idea in one line: 2027-1=2\times1013, and 1013 is prime. The same structure is useful at cryptographic sizes. 
+
+What does that structure actually do? Imagine starting at 1, repeatedly multiplying by a fixed number, and keeping only the remainder after division by 2027. Choose any multiplier from 1 through 2026. Eventually you return to 1. The length of that cycle must divide 2026, so there are only four possible cycle lengths: 1, 2, 1013, or 2026. Only two multipliers produce the short cycles. Multiplying by 1 leaves you in place, and multiplying by 2026 acts like multiplying by −1, flipping you back and forth. Every other choice takes at least 1013 steps to get home. That’s the concrete payoff of the safe-prime shape. 
+
+The prime patterns hiding around 2027
+
+Prime pattern	Rule	Example
+Sophie Germain and safe primes	Double a prime and add 1. If the result is prime, the starting prime is Sophie Germain and the result is safe.	1013 → 2027
+Twin primes	Two primes differ by 2, the smallest possible gap between odd primes.	2027 and 2029
+Cunningham chain of the first kind	Keep doubling and adding 1 for as long as each result stays prime.	2 → 5 → 11 → 23 → 47. The next number is 95, so the chain ends.
+Mersenne prime	A prime sits one below a power of 2.	31 = 2⁵ − 1
+Fermat prime	A prime has the form 2^{2^n}+1.	257 = 2⁸ + 1
+
+There’s a pattern here you can derive yourself. Every safe prime greater than 7 is one less than a multiple of 12. Its partner q is an odd prime greater than 3, so q is either one above or one below a multiple of 6. If it’s one above, doubling it and adding 1 gives a multiple of 3. That leaves only the other possibility. For 2027, the arithmetic looks like this:
+
+1013=6\times169-1
+\qquad\Longrightarrow\qquad
+2027=12\times169-1.
+
+And that gives 2027 a particularly neat address. Its Sophie Germain partner 1013 points to it by doubling and adding one. Its twin 2029 sits two doors down. And the number directly between those twins is 2028=12\times13^2.
